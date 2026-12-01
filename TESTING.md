@@ -384,6 +384,33 @@ Without the tool, `default_macro_expansion(path)` in the same script gives the r
 macro defaults (`${prefix}` empty, no parent joint, `$$` a literal `$`) and refuses any other layout; the form check
 below uses it, and `test_xacro_equivalence.py` tests it.
 
+## Link/joint tree of an exported robot (`scripts/urdf_tree.py`)
+
+Shows and checks the tree of an exported `.urdf` (or `.xacro`, expanded with the xacro tool) without ROS. Python 3,
+standard library only.
+
+    python scripts/urdf_tree.py robot.urdf --text                    # the tree as text, like check_urdf
+    python scripts/urdf_tree.py robot.urdf --pdf robot_tree.pdf      # the tree as a one-page PDF
+    python scripts/urdf_tree.py robot.urdf --lang zh-TW              # console messages in Traditional Chinese
+    python scripts/urdf_tree.py --examples --quiet --pdf trees       # every committed example, one PDF each
+
+The PDF is laid out like the output of ROS `urdf_to_graphviz`: the root at the top, links as boxes, joints as blue
+ellipses between their parent and child link, and the joint origin (`xyz`, `rpy`, six significant digits) on the
+arrow from the parent link to the joint. A link or joint with an error is drawn red, with a warning orange, and the
+problems are listed under the tree. The page uses the PDF base fonts, so text outside Latin-1 is written as `?`.
+
+Errors (exit code 1): duplicate or empty names, an unknown joint type, a joint whose parent or child link is missing,
+a joint from a link to itself, a link with two parent joints, no root or more than one root, a cycle, numbers that
+cannot be read, a zero axis, a `revolute`/`prismatic` joint without `<limit>` (or without `effort`/`velocity`, or with
+lower > upper), a `mimic` joint that does not exist, a mass that is not > 0, an inertia that is not positive definite,
+and a mesh file (`package://` resolved next to the file or through `ROS_PACKAGE_PATH`, or relative) that does not
+exist. Warnings: a moving joint without `<axis>` or with an axis that is not unit length, a limit range of zero, an
+effort or velocity of 0, a link with geometry but no `<inertial>`, and principal inertias that break the triangle
+inequality. A link without geometry and without `<inertial>` is a frame (sensor mount, slot, tool point) and is fine.
+
+`python scripts/test_urdf_tree.py` tests every check, the tree layout, the PDF file and the command line, and checks that
+every committed example has no errors.
+
 ## Joint limits from limit mates (`scripts/LimitLiveProbe.cs`)
 
 The live host compares the joint axis and the `<limit lower upper>` the exporter writes with the motion
