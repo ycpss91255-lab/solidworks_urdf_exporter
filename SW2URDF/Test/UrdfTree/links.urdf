@@ -1,0 +1,23 @@
+<robot name="links">
+  <link name="base"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="frame"/>
+  <link name="no_inertial"><visual><geometry><box size="1 1 1"/></geometry></visual></link>
+  <link name="zero_mass"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="no_mass"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="bad_mass"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="heavy"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="no_inertia"><inertial><mass value="1"/></inertial></link>
+  <link name="not_pd"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="-1"/></inertial></link>
+  <link name="triangle"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="3"/></inertial></link>
+  <link name="bad_inertia"><inertial><mass value="1"/><inertia ixx="1" ixy="0" iyy="1" iyz="0" izz="q"/></inertial></link>
+  <link name="rotated"><inertial><mass value="2"/><inertia ixx="2" ixy="1" ixz="0" iyy="2" iyz="0" izz="5"/></inertial></link>
+  <joint name="j_frame" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="frame"/></joint>
+  <joint name="j_no_inertial" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="no_inertial"/></joint>
+  <joint name="j_zero_mass" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="zero_mass"/></joint>
+  <joint name="j_no_mass" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="no_mass"/></joint>
+  <joint name="j_bad_mass" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="bad_mass"/></joint>
+  <joint name="j_no_inertia" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="no_inertia"/></joint>
+  <joint name="j_not_pd" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="not_pd"/></joint>
+  <joint name="j_triangle" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="triangle"/></joint>
+  <joint name="j_bad_inertia" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="bad_inertia"/></joint>
+  <joint name="j_rotated" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="rotated"/></joint>
+</robot>

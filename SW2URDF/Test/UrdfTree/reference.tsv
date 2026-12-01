@@ -1,0 +1,210 @@
+case	SW2URDF/Test/UrdfTree/cycle.urdf
+finding	error	joint	j0	missing_link	child link "x" does not exist
+finding	error	robot	cycle	cycle	links a, b form a cycle and cannot be reached from the root
+node	0	link	r	45.66	
+node	0	link	a	116.22	
+node	1	joint	j1	116.22	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	b	116.22	
+pdf	af5cb2fd5f75391b954721496ea25fe720d361b913ec8726075c07678d61365f
+case	SW2URDF/Test/UrdfTree/escapes.urdf
+node	0	link	a(1)\	57.90	
+node	1	joint	j (x)	57.90	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	b_ü_漢	57.90	
+pdf	ba63970c5a62516f2a4dad3ee7558cc356979210cf92d20936ce33b3276039bd
+case	SW2URDF/Test/UrdfTree/joint_values.urdf
+finding	error	joint	j1	bad_number	origin xyz: "0 0" is not 3 numbers
+finding	error	joint	j1	zero_axis	axis is zero
+finding	warning	joint	j2	axis_not_unit	axis length is 2, not 1
+finding	error	joint	j3	bad_number	origin rpy: "x y z" is not 3 numbers
+finding	warning	joint	j3	default_axis	moving joint has no <axis>; it turns about / slides along x (1 0 0)
+finding	error	joint	j4	missing_limit	prismatic joint has no <limit>
+finding	error	joint	j5	limit_order	limit lower 1 is greater than upper 0
+finding	warning	joint	j6	limit_zero_range	limit lower = upper = 0.5: the joint cannot move
+finding	warning	joint	j6	limit_zero	limit effort is 0
+finding	warning	joint	j6	limit_zero	limit velocity is 0
+finding	error	joint	j7	bad_number	axis xyz: "a b c" is not 3 numbers
+finding	error	joint	j7	bad_number	limit lower: "a" is not 1 numbers
+finding	error	joint	j7	limit_attr	<limit> has no effort (required)
+finding	error	joint	j7	mimic_missing	mimic joint "nope" does not exist
+node	0	link	a	394.60	
+node	1	joint	j1	52.89	xyz: 0 0 | rpy: 0 0 0
+node	2	link	b	52.89	
+node	1	joint	j2	129.05	xyz: 0.0219998 0 -0.005 | rpy: 1.5708 0 3.14159
+node	2	link	c	129.05	
+node	1	joint	j3	254.40	xyz: 1e-07 1.23457e+08 -0.000123456 | rpy: x y z
+node	2	link	d	254.40	
+node	1	joint	j4	428.34	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	e	428.34	
+node	1	joint	j5	505.33	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	f	505.33	
+node	1	joint	j6	582.32	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	g	582.32	
+node	1	joint	j7	659.31	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	h	659.31	
+node	1	joint	j8	736.30	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	i	736.30	
+pdf	f5de6fb318c15c2f774dd96b5ad2a2f7a3b6c4ba79d7826950e899c4d50a2be4
+case	SW2URDF/Test/UrdfTree/joints.urdf
+finding	error	joint	j1	unknown_type	joint type "hinge" is not one of revolute, continuous, prismatic, fixed, floating, planar
+finding	error	joint	j2	missing_link	parent link "x" does not exist
+finding	error	joint	j3	missing_parent_tag	joint has no <parent link=...>
+finding	error	joint	j3	missing_child_tag	joint has no <child link=...>
+finding	error	joint	j4	self_joint	parent and child are the same link "a"
+finding	error	robot	joints	no_root	no root link: every link is the child of a joint (the joints form a cycle)
+node	0	link	a	52.89	
+node	1	joint	j1	52.89	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	b	52.89	
+node	0	link	c	145.49	
+pdf	7e99d44dc44c12ba296d2202be32dbdbc477339407ea0d958ae30ef93df465ae
+case	SW2URDF/Test/UrdfTree/links.urdf
+finding	warning	link	no_inertial	no_inertial	link has visual or collision geometry but no <inertial> (no mass)
+finding	error	link	zero_mass	bad_mass	mass 0 is not greater than 0
+finding	error	link	no_mass	no_mass	<inertial> has no <mass value=...>
+finding	error	link	bad_mass	bad_number	mass: "heavy" is not 1 numbers
+finding	error	link	no_inertia	inertia_missing	<inertial> has no <inertia>
+finding	error	link	not_pd	inertia_not_pd	inertia matrix is not positive definite
+finding	warning	link	triangle	inertia_triangle	principal inertias 1, 1, 3 break the triangle inequality
+finding	error	link	bad_inertia	bad_number	inertia ixz: "" is not 1 numbers
+finding	error	link	bad_inertia	bad_number	inertia izz: "q" is not 1 numbers
+finding	warning	link	rotated	inertia_triangle	principal inertias 1, 3, 5 break the triangle inequality
+node	0	link	base	510.14	
+node	1	joint	j_frame	65.67	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	frame	65.67	
+node	1	joint	j_no_inertial	165.73	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	no_inertial	165.73	
+node	1	joint	j_zero_mass	269.02	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	zero_mass	269.02	
+node	1	joint	j_no_mass	369.54	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	no_mass	369.54	
+node	1	joint	j_bad_mass	469.59	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	bad_mass	469.59	
+node	1	joint	j_no_inertia	570.39	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	no_inertia	570.39	
+node	1	joint	j_not_pd	663.41	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	not_pd	663.41	
+node	1	joint	j_triangle	756.80	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	triangle	756.80	
+node	1	joint	j_bad_inertia	858.53	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	bad_inertia	858.53	
+node	1	joint	j_rotated	954.61	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	rotated	954.61	
+pdf	73fcfa1f24ed95c85284cf55bf4fec37ab614761f1503b6185b898a20527ad7b
+case	SW2URDF/Test/UrdfTree/many_roots.urdf
+finding	error	robot	many_roots	many_roots	2 root links (a, b); a robot has exactly one
+node	0	link	a	46.78	
+node	0	link	b	112.34	
+pdf	cc416bdd512d27c33f46292df34c55e91e416c6ca79bf95dc0cac034d27473f5
+case	SW2URDF/Test/UrdfTree/meshes.urdf
+finding	error	link	missing	mesh_missing	visual/collision mesh "package://UrdfTree/meshes/missing.STL" not found (looked at <repo>/SW2URDF/Test/UrdfTree/meshes/missing.STL)
+finding	error	link	other_package	mesh_unresolved	visual/collision mesh "package://no_such_package/meshes/a.STL": package "no_such_package" not found next to the file
+finding	error	link	relative	mesh_missing	collision mesh "meshes/gone.STL" not found (looked at <repo>/SW2URDF/Test/UrdfTree/meshes/gone.STL)
+node	0	link	base	177.35	
+node	1	joint	j_missing	69.83	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	missing	69.83	
+node	1	joint	j_other_package	179.90	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	other_package	179.90	
+node	1	joint	j_relative	284.87	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	relative	284.87	
+pdf	-
+case	SW2URDF/Test/UrdfTree/names.urdf
+finding	error	link		empty_name	a link has no name
+finding	error	link	b	duplicate_link	link name "b" is used 2 times
+finding	error	joint		empty_name	a joint has no name
+finding	error	joint	j	duplicate_joint	joint name "j" is used 2 times
+finding	error	link	b	two_parents	link "b" is the child of 3 joints: j, j, 
+node	0	link	a	50.11	
+node	1	joint	j	50.11	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	b	50.11	
+pdf	cc73972c22610b8bd8c22be47c83b35ed6fd720615edaee3bb6ee9e19970fa3a
+case	SW2URDF/Test/UrdfTree/no_root.urdf
+finding	error	robot	no_root	no_root	no root link: every link is the child of a joint (the joints form a cycle)
+node	0	link	a	52.89	
+node	1	joint	j1	52.89	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	b	52.89	
+pdf	ac7d3d9f65bd56219d08f3e46157a0e8abf62a81a6888f754a8361fbcfc5604e
+case	SW2URDF/Test/UrdfTree/two_parents.urdf
+finding	error	link	c	two_parents	link "c" is the child of 2 joints: j1, j2
+node	0	link	a	91.39	
+node	1	joint	j1	52.89	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	c	52.89	
+node	1	joint	j3	129.88	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	b	129.88	
+pdf	cd16a7e045f017602def7fab8d89b5088f2337c80f33f413acd8f66bd0410fcd
+case	SW2URDF/Test/UrdfTree/wide.urdf
+finding	error	joint	lost_joint	missing_link	parent link "nowhere" does not exist
+node	0	link	root	283.30	
+node	1	joint	joint_0	63.73	xyz: 0 0 0 | rpy: 0 0 0
+node	2	link	child_0	63.73	
+node	1	joint	joint_1	151.56	xyz: 1 0 0 | rpy: 0 0 0
+node	2	link	child_1	151.56	
+node	1	joint	joint_2	239.39	xyz: 2 0 0 | rpy: 0 0 0
+node	2	link	child_2	239.39	
+node	3	joint	deep	239.39	xyz: 0 0 0 | rpy: 0 0 0
+node	4	link	grand	239.39	
+node	1	joint	joint_3	327.22	xyz: 3 0 0 | rpy: 0 0 0
+node	2	link	child_3	327.22	
+node	1	joint	joint_4	415.05	xyz: 4 0 0 | rpy: 0 0 0
+node	2	link	child_4	415.05	
+node	1	joint	joint_5	502.88	xyz: 5 0 0 | rpy: 0 0 0
+node	2	link	child_5	502.88	
+node	0	link	lost	600.76	
+pdf	522c4ee3ea00a71e393d53b1168c0b6d02f53b1e4ccaa612670dc183333f880d
+case	examples/3_DOF_ARM/3_DOF_ARM_description/urdf/3_DOF_ARM_description.urdf
+node	0	link	base_link	77.62	
+node	1	joint	prox_joint	77.62	xyz: 0.00249115 0 0 | rpy: -1.5708 0 -1.5708
+node	2	link	prox_link	77.62	
+node	3	joint	dist_joint	77.62	xyz: 0 -0.18921 0 | rpy: -1.5708 0 0
+node	4	link	dist_Link	77.62	
+node	5	joint	effector_joint	77.62	xyz: 0 -0.18 0 | rpy: 1.5708 0 0
+node	6	link	effector_link	77.62	
+pdf	36e08ff363d419a7d56524d5fea96acaf465c600f14eb2042e84d9081e9b690e
+case	examples/3_DOF_ARM/3_DOF_ARM_description_obj/urdf/3_DOF_ARM_description_obj.urdf
+node	0	link	base_link	77.62	
+node	1	joint	prox_joint	77.62	xyz: 0.00249115 0 0 | rpy: -1.5708 0 -1.5708
+node	2	link	prox_link	77.62	
+node	3	joint	dist_joint	77.62	xyz: 0 -0.18921 0 | rpy: -1.5708 0 0
+node	4	link	dist_Link	77.62	
+node	5	joint	effector_joint	77.62	xyz: 0 -0.18 0 | rpy: 1.5708 0 0
+node	6	link	effector_link	77.62	
+pdf	87bee47722adee8842d9ae49194a60e88e9c75b26f4c8249f2dc47163b4c2db3
+case	examples/4_WHEELER/4_WHEELER_description/urdf/4_WHEELER_description.urdf
+node	0	link	base_link	366.76	
+node	1	joint	front_right_joint	83.46	xyz: -0.0516165 -0.05 -0.00997412 | rpy: 1.5708 0 3.14159
+node	2	link	front_right_link	83.46	
+node	1	joint	back_right_joint	276.21	xyz: -0.0516165 0.05 -0.00997412 | rpy: 1.5708 0 3.14159
+node	2	link	back_right_link	276.21	
+node	1	joint	front_left_joint	462.86	xyz: 0.0233835 -0.05 -0.00997412 | rpy: 1.5708 0 0
+node	2	link	front_left_link	462.86	
+node	1	joint	back_left_joint	650.06	xyz: 0.0233835 0.05 -0.00997412 | rpy: 1.5708 0 0
+node	2	link	back_left_link	650.06	
+pdf	bd61fe6e1ead89ef529b1060fe4a8c1bc9f5f57a7d0d174daf71f052f8989db5
+case	examples/ORIGINAL_3_DOF_ARM/ORIGINAL_3_DOF_ARM_description/urdf/ORIGINAL_3_DOF_ARM_description.urdf
+finding	warning	joint	joint2	limit_zero_range	limit lower = upper = 0: the joint cannot move
+finding	warning	joint	joint2	limit_zero	limit effort is 0
+finding	warning	joint	joint2	limit_zero	limit velocity is 0
+finding	warning	joint	joint3	limit_zero_range	limit lower = upper = 0: the joint cannot move
+finding	warning	joint	joint3	limit_zero	limit effort is 0
+finding	warning	joint	joint3	limit_zero	limit velocity is 0
+node	0	link	base_link	65.12	
+node	1	joint	joint1	65.12	xyz: 0.0085719 0.027789 0.020415 | rpy: 2.8348 -1.5708 0
+node	2	link	link1	65.12	
+node	3	joint	joint2	65.12	xyz: 0.18177 0 0 | rpy: -1.5708 0 -1.7091
+node	4	link	link2	65.12	
+node	5	joint	joint3	65.12	xyz: 0.18177 0 0 | rpy: -1.5708 0 -1.8796
+node	6	link	link3	65.12	
+pdf	89ced9b1af5393561de85eba797eb31924cbd77c5259bdf143d73a6037961d1c
+case	examples/TOY_BLOCK/block_description/urdf/BlockA.urdf
+node	0	link	block_description	82.62	
+pdf	5d72892d548b2b32f0c77d3a6c570c8462eeb84f7a694b68be04a93cb03bfe12
+case	examples/TWO_BOXES/BOX_BLUE_description_obj/urdf/BOX_BLUE.urdf
+node	0	link	BOX_BLUE	70.40	
+pdf	80442438fdbcc33f8b4a7b8ceb73b0e717d729ba76da99b63e28887a277aa0f7
+case	examples/TWO_BOXES/BOX_RED_description_obj/urdf/BOX_RED.urdf
+node	0	link	BOX_RED	67.89	
+pdf	231432c848811754cae0b9f8f59a46068642cf9391e2376ba9c757e43d3a80eb
+case	examples/TWO_BOXES/TWO_BOXES_PER_CONFIG_description_CFG_BOTH/urdf/TWO_BOXES_PER_CONFIG_description_CFG_BOTH.urdf
+node	0	link	base_link	65.12	
+pdf	a612d54e794b4d4b7a09461299fc1ea2914c73c11cd077d612ab1a51899328e6
+case	examples/TWO_BOXES/TWO_BOXES_PER_CONFIG_description_CFG_RED_ONLY/urdf/TWO_BOXES_PER_CONFIG_description_CFG_RED_ONLY.urdf
+node	0	link	base_link	65.12	
+pdf	ab6de09e13708bdd9f281bdbcc961c70f2400b828e1f79dd6c17564f1befb33a

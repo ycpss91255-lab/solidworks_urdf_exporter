@@ -39,6 +39,7 @@ LICENSE        text eol=lf
 *.xml          text eol=lf
 CMakeLists.txt text eol=lf
 *.txt          text eol=lf
+*.tsv          text eol=lf
 
 # Binary files: never convert.
 *.png          binary

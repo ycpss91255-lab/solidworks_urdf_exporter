@@ -1,0 +1,9 @@
+<robot name="meshes">
+  <link name="base"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial><visual><geometry><mesh filename="package://UrdfTree/meshes/present.STL"/></geometry></visual><collision><geometry><mesh filename="package://UrdfTree/meshes/present.STL"/></geometry></collision></link>
+  <link name="missing"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial><visual><geometry><mesh filename="package://UrdfTree/meshes/missing.STL"/></geometry></visual><collision><geometry><mesh filename="package://UrdfTree/meshes/missing.STL"/></geometry></collision></link>
+  <link name="other_package"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial><visual><geometry><mesh filename="package://no_such_package/meshes/a.STL"/></geometry></visual><collision><geometry><mesh filename="package://no_such_package/meshes/a.STL"/></geometry></collision></link>
+  <link name="relative"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial><visual><geometry><mesh filename="meshes/present.STL"/></geometry></visual><collision><geometry><mesh filename="meshes/gone.STL"/></geometry></collision></link>
+  <joint name="j_missing" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="missing"/></joint>
+  <joint name="j_other_package" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="other_package"/></joint>
+  <joint name="j_relative" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="base"/><child link="relative"/></joint>
+</robot>
