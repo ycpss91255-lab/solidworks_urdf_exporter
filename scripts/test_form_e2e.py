@@ -34,10 +34,12 @@ import xml.etree.ElementTree as ET
 
 import check_xacro_equivalence as xacro_check
 import regress_obj_export as obj
+import urdf_tree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACKAGE = "robot_pkg"
 MACRO_SUFFIX = "_macro.xacro"
+TREE_SUFFIX = "_tree.pdf"     # the tree drawing the add-in writes next to the robot file (issue 299)
 KEY, VALUE = r"Software\SW2URDF", "AngleUnit"
 AUTO = "Automatically Generate"
 
@@ -54,6 +56,10 @@ MULTI_TREE = [("base_link", "-", "LIM_BASE-1", "Origin_global", "", "", ""),
 TWO_BASES_TREE = [("base_link", "-", "LIM_BASE-1,LIM_BASE-2", "Origin_global", "", "", ""), MULTI_TREE[1],
                   ("slider", "base_link", "LIM_ARM-2", AUTO, AUTO, "Automatically Detect", "slide_joint")]
 FULL = [("export", "full", PACKAGE), ("read", "sw")]
+# (scenario, scenario whose plain URDF the tree PDF draws): the assembly export as URDF, as xacro macro, model only,
+# with STL and OBJ meshes, and the part export
+TREE_CASES = [("hinge_plain", "hinge_plain"), ("hinge_xacro", "hinge_plain"), ("hinge_model_only", "hinge_model_only"),
+              ("multi_stl", "multi_stl"), ("multi_obj", "multi_obj"), ("part_stl", "part_stl"), ("part_obj", "part_obj")]
 UNIT_DEG, UNIT_RAD = ("unit", "deg"), ("unit", "rad")
 
 # name: (model, tree, needs, steps). Steps of "unit" are left out on a build without the angle unit.
@@ -459,12 +465,20 @@ class Case:
         return sorted(os.listdir(folder)) if os.path.isdir(folder) else []
 
     def robot_file(self):
-        found = [f for f in self.files("urdf") if not f.lower().endswith((".csv", MACRO_SUFFIX))]
+        found = [f for f in self.files("urdf") if not f.lower().endswith((".csv", MACRO_SUFFIX, TREE_SUFFIX))]
         return os.path.join(self.package, "urdf", found[0]) if len(found) == 1 else None
 
     def macro_file(self):
         found = [f for f in self.files("urdf") if f.lower().endswith(MACRO_SUFFIX)]
         return os.path.join(self.package, "urdf", found[0]) if len(found) == 1 else None
+
+    def tree_pdf(self):
+        """The tree drawing next to the robot file: <robot>_tree.pdf, or None."""
+        path = self.robot_file()
+        if path is None:
+            return None
+        pdf = os.path.splitext(path)[0] + TREE_SUFFIX
+        return pdf if os.path.isfile(pdf) else None
 
     def robot(self):
         path = self.robot_file()
@@ -515,6 +529,9 @@ def differing_files(a, b):
         x, y = (os.path.join(c.package, *name.split("/")) for c in (a, b))
         if not os.path.isfile(x) or not os.path.isfile(y):
             result.append(name + " (missing)")
+        elif name.lower().endswith(TREE_SUFFIX):
+            if obj.sha256(x) != obj.sha256(y):
+                result.append(name)
         elif name.startswith("urdf/"):
             if not same_numbers(a.text(name), b.text(name)):
                 result.append(name)
@@ -764,7 +781,7 @@ def evaluate(out):
     macro = features.get("xacro_macro") == "True"
 
     def xacro_file():
-        robots = [f for f in xacro.files("urdf") if not f.lower().endswith(".csv")]
+        robots = [f for f in xacro.files("urdf") if not f.lower().endswith((".csv", TREE_SUFFIX))]
         if macro:
             check.equal("xacro.file", "xacro: the robot file and its macro file are written, not a plain .urdf",
                         "2 files, macro file: yes, plain .urdf: no",
@@ -783,9 +800,9 @@ def evaluate(out):
         if macro:
             check.equal("xacro.name", "xacro: the files are named <robot>.xacro and <robot>_macro.xacro",
                         sorted([PACKAGE + ".xacro", PACKAGE + MACRO_SUFFIX]),
-                        [f for f in xacro.files("urdf") if not f.lower().endswith(".csv")], "hinge_xacro/export")
+                        [f for f in xacro.files("urdf") if not f.lower().endswith((".csv", TREE_SUFFIX))], "hinge_xacro/export")
             return
-        check.equal("xacro.name", "xacro: the file is named <robot>.xacro", [PACKAGE + ".xacro"], [f for f in xacro.files("urdf") if not f.lower().endswith(".csv")],
+        check.equal("xacro.name", "xacro: the file is named <robot>.xacro", [PACKAGE + ".xacro"], [f for f in xacro.files("urdf") if not f.lower().endswith((".csv", TREE_SUFFIX))],
                     "hinge_xacro/export")
     guard("xacro.name", "xacro: file name", xacro_name)
 
@@ -858,6 +875,48 @@ def evaluate(out):
             got = [f for f in cases[name].files("meshes") if not f.endswith(".3dxml")]
             check.equal("model.full." + name, "full export (%s): one mesh per link and nothing else" % name, sorted(wanted), sorted(got), name + "/export")
     guard("model.full.multi_stl", "full export", model_full)
+
+    # ---- the tree drawing next to the robot file (issue 299)
+    def tree_names(case, plain):
+        """Links and joints of the written robot that the PDF does not draw (PDF text "(name) Tj")."""
+        root = ET.parse(plain.robot_file()).getroot()
+        with open(case.tree_pdf(), "rb") as stream:
+            data = stream.read()
+        well_formed = data.startswith(b"%PDF-1.4") and data.rstrip().endswith(b"%%EOF") and data.count(b"/Type /Page ") == 1
+        names = [e.get("name") for e in root.findall("link") + root.findall("joint")]
+        missing = [n for n in names if b"(" + urdf_tree._pdf_string(n).encode("latin-1") + b") Tj" not in data]
+        return well_formed, names, missing
+
+    for name, plain_name in TREE_CASES:
+        def tree_drawn(name=name, plain_name=plain_name):
+            case, plain = cases[name], cases[plain_name]
+            pdf = case.tree_pdf()
+            if pdf is None:
+                check.equal("tree." + name, "%s: <robot>%s is written next to the robot file" % (name, TREE_SUFFIX), "written",
+                            "not written: urdf/ has %s" % case.files("urdf"), name + "/export/" + PACKAGE + "/urdf")
+                return
+            well_formed, names, missing = tree_names(case, plain)
+            check.equal("tree." + name, "%s: <robot>%s next to the robot file, one page, every link and joint of the written robot drawn" % (name, TREE_SUFFIX),
+                        "one page PDF, %d names, 0 missing" % len(names), "%s, %d names, %d missing%s" % (
+                            "one page PDF" if well_formed else "not a one page PDF", len(names), len(missing),
+                            " " + ", ".join(missing) if missing else ""),
+                        name + "/export/" + PACKAGE + "/urdf/" + os.path.basename(pdf))
+        guard("tree." + name, "%s: tree PDF" % name, tree_drawn)
+
+        def tree_script(name=name, plain_name=plain_name):
+            # the same bytes as scripts/urdf_tree.py writes for the plain URDF, with the robot file's name in the header
+            case, plain = cases[name], cases[plain_name]
+            pdf = case.tree_pdf()
+            if pdf is None:
+                raise RuntimeError("no tree PDF written")
+            robot = urdf_tree.Robot(ET.parse(plain.robot_file()).getroot(), case.robot_file())
+            expected = os.path.join(case.folder, "expected" + TREE_SUFFIX)
+            urdf_tree.write_pdf(robot, urdf_tree.check(robot), expected)
+            same = obj.sha256(expected) == obj.sha256(pdf)
+            os.remove(expected)
+            check.equal("tree.script." + name, "%s: the tree PDF is the one scripts/urdf_tree.py draws of the plain URDF (byte for byte)" % name,
+                        "equal", "equal" if same else "different", name + "/export/" + PACKAGE + "/urdf/" + os.path.basename(pdf))
+        guard("tree.script." + name, "%s: tree PDF against urdf_tree.py" % name, tree_script)
 
     # ---- the written URDF against SolidWorks
     for name in ("hinge_plain", "slide_plain", "multi_stl", "multi_obj"):
