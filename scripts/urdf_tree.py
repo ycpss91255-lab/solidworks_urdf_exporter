@@ -770,7 +770,7 @@ def _write_pdf_file(path, width, height, content, title):
         b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
-        ("<< /Title (%s) /Producer (urdf_tree.py) >>" % _pdf_string(title)).encode("latin-1"),
+        ("<< /Title (%s) /Producer (SW2URDF urdf_tree) >>" % _pdf_string(title)).encode("latin-1"),
     ]
     out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     offsets = []

@@ -1,0 +1,19 @@
+<robot name="wide">
+  <link name="root"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="child_0"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="joint_0" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="root"/><child link="child_0"/></joint>
+  <link name="child_1"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="joint_1" type="fixed"><origin xyz="1 0 0" rpy="0 0 0"/><parent link="root"/><child link="child_1"/></joint>
+  <link name="child_2"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="joint_2" type="fixed"><origin xyz="2 0 0" rpy="0 0 0"/><parent link="root"/><child link="child_2"/></joint>
+  <link name="child_3"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="joint_3" type="fixed"><origin xyz="3 0 0" rpy="0 0 0"/><parent link="root"/><child link="child_3"/></joint>
+  <link name="child_4"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="joint_4" type="fixed"><origin xyz="4 0 0" rpy="0 0 0"/><parent link="root"/><child link="child_4"/></joint>
+  <link name="child_5"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="joint_5" type="fixed"><origin xyz="5 0 0" rpy="0 0 0"/><parent link="root"/><child link="child_5"/></joint>
+  <link name="grand"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="deep" type="continuous"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="child_2"/><child link="grand"/><axis xyz="0 0 1"/></joint>
+  <link name="lost"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="lost_joint" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="nowhere"/><child link="lost"/></joint>
+</robot>

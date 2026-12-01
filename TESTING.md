@@ -411,6 +411,21 @@ inequality. A link without geometry and without `<inertial>` is a frame (sensor 
 `python scripts/test_urdf_tree.py` tests every check, the tree layout, the PDF file and the command line, and checks that
 every committed example has no errors.
 
+The add-in writes the same PDF on every export, next to the robot file: `<package>/urdf/<robot>_tree.pdf` (assembly
+and part export; for the xacro macro layout it draws the plain URDF before the macro wrapping). The C# port is
+`SW2URDF/URDFExport/UrdfTree.cs` and `UrdfTreePdf.cs`; a failure to write the PDF is logged and does not fail the
+export. `SW2URDF/Test/TestUrdfTree.cs` compares the port with this script through
+`SW2URDF/Test/UrdfTree/reference.tsv` (findings, node labels and positions, and the SHA-256 of the PDF, for every
+committed example and the crafted problem cases in that folder). After changing `urdf_tree.py` or the cases, rewrite
+the reference and port the change:
+
+    python scripts/make_urdf_tree_reference.py            # rewrite the reference
+    python scripts/make_urdf_tree_reference.py --check    # exit 1 when it is not current (also run by test_urdf_tree.py)
+
+The form check (`scripts/test_form_e2e.py`) expects the PDF in the packages of `hinge_plain`, `hinge_xacro`,
+`hinge_model_only`, `multi_stl`, `multi_obj`, `part_stl` and `part_obj`: one page, every link and joint of the written
+robot drawn (`tree.<scenario>`), and the same bytes as this script draws of the plain URDF (`tree.script.<scenario>`).
+
 ## Joint limits from limit mates (`scripts/LimitLiveProbe.cs`)
 
 The live host compares the joint axis and the `<limit lower upper>` the exporter writes with the motion

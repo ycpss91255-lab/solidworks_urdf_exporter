@@ -322,5 +322,18 @@ class CommandLine(unittest.TestCase):
             shutil.rmtree(folder)
 
 
+class AddinReference(unittest.TestCase):
+    """The add-in's C# port (SW2URDF/Test/TestUrdfTree.cs) is compared with this script through a reference file."""
+
+    def test_reference_is_current(self):
+        import make_urdf_tree_reference
+        out = io.StringIO()
+        stdout, sys.stdout = sys.stdout, out
+        try:
+            code = make_urdf_tree_reference.main(["--check"])
+        finally:
+            sys.stdout = stdout
+        self.assertEqual(0, code, out.getvalue())
+
 if __name__ == "__main__":
     unittest.main()

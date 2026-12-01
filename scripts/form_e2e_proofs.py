@@ -202,6 +202,18 @@ def change_for(ident):
     if parts[0] == "run":
         # a message box that a user would have had to answer
         return lambda c: c.tsv(parts[1], dialog__message__0="[SolidWorks] something went wrong")
+    if parts[0] == "tree":
+        case = parts[-1]
+        if parts[1] == "script":
+            # another drawing that still names every link and joint
+            def redraw(c):
+                pdf = form.Case(c.out, case).tree_pdf()
+                with open(pdf, "rb") as stream:
+                    data = stream.read()
+                with open(pdf, "wb") as stream:
+                    stream.write(data.replace(b"/Helvetica ", b"/Helvetic4 "))
+            return redraw
+        return lambda c: os.remove(form.Case(c.out, case).tree_pdf())
     if parts[0] == "axis":
         return lambda c: c.attribute(parts[1], "joint[@name='%s']/axis" % parts[2], "xyz", lambda v: "0.0001 0.0001 0.99999999")
     if parts[0] == "sw":

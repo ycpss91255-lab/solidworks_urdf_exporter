@@ -1,0 +1,19 @@
+<robot name="joint_values">
+  <link name="a"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="b"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="c"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="d"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="e"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="f"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="g"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="h"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <link name="i"><inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="1"/><inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1"/></inertial></link>
+  <joint name="j1" type="revolute"><origin xyz="0 0" rpy="0 0 0"/><parent link="a"/><child link="b"/><axis xyz="0 0 0"/><limit lower="0" upper="1" effort="1" velocity="1"/></joint>
+  <joint name="j2" type="revolute"><origin xyz="0.0219998 0 -0.005" rpy="1.5707963267949 -0 3.14159265358979"/><parent link="a"/><child link="c"/><axis xyz="0 0 2"/><limit lower="0" upper="1" effort="1" velocity="1"/></joint>
+  <joint name="j3" type="prismatic"><origin xyz="1e-7 123456789 -0.000123456" rpy="x y z"/><parent link="a"/><child link="d"/><limit lower="0" upper="1" effort="1" velocity="1"/></joint>
+  <joint name="j4" type="prismatic"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="a"/><child link="e"/><axis xyz="1 0 0"/></joint>
+  <joint name="j5" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="a"/><child link="f"/><axis xyz="1 0 0"/><limit lower="1" upper="0" effort="1" velocity="1"/></joint>
+  <joint name="j6" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="a"/><child link="g"/><axis xyz="1 0 0"/><limit lower="0.5" upper="0.5" effort="0" velocity="0"/></joint>
+  <joint name="j7" type="prismatic"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="a"/><child link="h"/><axis xyz="a b c"/><limit lower="a" upper="1" velocity="1"/><mimic joint="nope"/></joint>
+  <joint name="j8" type="continuous"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="a"/><child link="i"/><axis xyz="0 1 0"/><mimic joint="j1"/></joint>
+</robot>

@@ -309,6 +309,8 @@ namespace SW2URDF.URDFExport
 
             logger.Info("Writing URDF file to " + windowsURDFFileName);
             XacroMacro.WriteRobotFile(URDFRobot, windowsURDFFileName, writeXacro);
+            // The tree drawing next to the URDF; a failure is logged and does not fail the export
+            UrdfTreeExport.TryWrite(URDFRobot, windowsURDFFileName, writeXacro);
 
             ImportExport.WriteRobotToCSV(URDFRobot, windowsCSVFileName);
             packageComplete = true;
@@ -792,6 +794,8 @@ namespace SW2URDF.URDFExport
             //Writing URDF to file
             URDFRobot.WriteXacro = URDFRobot.BaseLink.WriteXacro;
             XacroMacro.WriteRobotFile(URDFRobot, windowsURDFFileName, URDFRobot.WriteXacro);
+            // The tree drawing next to the URDF; a failure is logged and does not fail the export
+            UrdfTreeExport.TryWrite(URDFRobot, windowsURDFFileName, URDFRobot.WriteXacro);
 
             //Writing the launch, config and CMake files of the assembly export
             PartPackage.WriteRosFiles(URDFRobot, package, URDFRobot.BaseLink.WriteXacro);
