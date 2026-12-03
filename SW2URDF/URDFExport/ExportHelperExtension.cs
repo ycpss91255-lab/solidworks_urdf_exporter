@@ -670,6 +670,9 @@ namespace SW2URDF.URDFExport
             string axisName = child.Joint.AxisName;
             string jointType = child.Joint.Type;
             double[] axisOfMateLimits = null;
+            bool inferFromComponents = coordSysName == "Automatically Generate" ||
+                (JointUsesAxis(jointType) && axisName == "Automatically Generate") ||
+                jointType == "Automatically Detect";
 
             child.Joint.Parent.Name = parent.Name;
             child.Joint.Child.Name = child.Name;
@@ -685,9 +688,7 @@ namespace SW2URDF.URDFExport
                 jointType = "fixed";
                 child.Joint.Type = jointType;
             }
-            else if (coordSysName == "Automatically Generate" ||
-                (JointUsesAxis(jointType) && axisName == "Automatically Generate") ||
-                jointType == "Automatically Detect")
+            else if (inferFromComponents)
             {
                 // We have to estimate the joint if the user specifies automatic for either the
                 // reference coordinate system, the reference axis or the joint type.
@@ -748,6 +749,10 @@ namespace SW2URDF.URDFExport
             }
 
             EstimateGlobalJointFromRefGeometry(child);
+            if (!child.isFixedFrame && !inferFromComponents)
+            {
+                ReadMateLimitsForExplicitJoint(parent, child);
+            }
             if (axisOfMateLimits != null && child.Joint.Type != "fixed")
             {
                 // The limits were computed for the axis SolidWorks reported; the written axis can point the other way
@@ -762,6 +767,36 @@ namespace SW2URDF.URDFExport
 
             LocalizeJoint(child.Joint, coordSysName);
             return true;
+        }
+
+        private void ReadMateLimitsForExplicitJoint(Link parent, Link child)
+        {
+            Joint joint = child.Joint;
+            LimitsFromMate = false;
+            joint.LimitInfo = null;
+            string mateType = joint.Type == "revolute" ? "continuous" : joint.Type;
+            if (!ComputeJointLimits || child.SWMainComponent == null ||
+                !IsChosenType(joint.Type) || !TakesMateLimits(joint.Type, mateType))
+            {
+                return;
+            }
+
+            // The direction probe needs active mates. Only DOF inference needs them suppressed.
+            List<Mate2> limitMates = FindLimitMates(parent, child);
+            if (limitMates.Count == 0)
+            {
+                return;
+            }
+
+            List<Component2> fixedComponents = FixComponents(parent);
+            try
+            {
+                LimitsFromMate = AddLimits(joint, limitMates, parent, child);
+            }
+            finally
+            {
+                UnFixComponents(fixedComponents);
+            }
         }
 
         // A joint that was inferred can be anywhere, also on the assembly origin. One that was not (the
@@ -2371,7 +2406,7 @@ namespace SW2URDF.URDFExport
                 {
                     // [TODO] This assumes the limit mate limits the right degree of freedom,
                     // it really should check that assumption
-                    if ((Joint.Type == "continuous" && swMate.Type ==
+                    if (((Joint.Type == "continuous" || Joint.Type == "revolute") && swMate.Type ==
                             (int)swMateType_e.swMateANGLE) ||
                         (Joint.Type == "prismatic" && swMate.Type ==
                             (int)swMateType_e.swMateDISTANCE))
@@ -2441,6 +2476,20 @@ namespace SW2URDF.URDFExport
         // the main component of the child, and the ones other components of it have with the parent
         private static List<Mate2> SuppressLimitMates(Link parent, Link child)
         {
+            List<Mate2> limitMates = FindLimitMates(parent, child);
+            foreach (Mate2 swMate in limitMates)
+            {
+                Feature feat = (Feature)swMate;
+                feat.Select(false);
+                feat.SetSuppression2((int)swFeatureSuppressionAction_e.swSuppressFeature,
+                    (int)swInConfigurationOpts_e.swThisConfiguration, null);
+            }
+
+            return limitMates;
+        }
+
+        private static List<Mate2> FindLimitMates(Link parent, Link child)
+        {
             List<Mate2> limitMates = LimitMates(child.SWMainComponent);
             foreach (Component2 component in child.SWComponents)
             {
@@ -2452,14 +2501,6 @@ namespace SW2URDF.URDFExport
                         limitMates.Add(mate);
                     }
                 }
-            }
-
-            foreach (Mate2 swMate in limitMates)
-            {
-                Feature feat = (Feature)swMate;
-                feat.Select(false);
-                feat.SetSuppression2((int)swFeatureSuppressionAction_e.swSuppressFeature,
-                    (int)swInConfigurationOpts_e.swThisConfiguration, null);
             }
 
             return limitMates;

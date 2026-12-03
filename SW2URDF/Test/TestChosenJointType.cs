@@ -21,14 +21,14 @@ namespace SW2URDF.Test
     {
         private const string Auto = "Automatically Generate";
         private const string Detect = "Automatically Detect";
-        private const string Frame = "Origin_arm_joint";
-        private const string AxisName = "Axis_arm_joint";
+        internal const string Frame = "Origin_arm_joint";
+        internal const string AxisName = "Axis_arm_joint";
 
         // On the axis where it is closest to the parent frame, which is where the exporter puts the joint.
         private static readonly double[] Place = { 0.1, 0.2, 0 };
 
         // What SolidWorks reports about the free degrees of freedom of the child.
-        private class Freedom
+        internal class Freedom
         {
             public int Result;
             public int R1;
@@ -37,15 +37,15 @@ namespace SW2URDF.Test
             public int L2;
         }
 
-        private static readonly Freedom Hinge = new Freedom { R1 = 1 };
-        private static readonly Freedom Slide = new Freedom { L1 = 1 };
+        internal static readonly Freedom Hinge = new Freedom { R1 = 1 };
+        internal static readonly Freedom Slide = new Freedom { L1 = 1 };
         private static readonly Freedom Cylinder = new Freedom { R1 = 1, L1 = 1 };
 
         // Fully defined, and more than one degree of freedom.
         private static readonly Freedom[] NoDirection =
             { new Freedom(), new Freedom { Result = 2, R1 = 1, R2 = 1, L1 = 1, L2 = 1 }, new Freedom { R1 = 2 } };
 
-        private class FakeAssembly
+        internal class FakeAssembly
         {
             public readonly Link Parent = new Link { Name = "base_link" };
             public readonly Link Child = new Link { Name = "arm" };
@@ -57,13 +57,14 @@ namespace SW2URDF.Test
             private readonly Mock<Component2> component;
             private string selected;
 
-            public FakeAssembly(Freedom freedom, string type)
+            public FakeAssembly(Freedom freedom, string type, bool userMadeReferences = false)
             {
                 Mock<ModelDoc2> document = new Mock<ModelDoc2>();
                 document.As<AssemblyDoc>();
                 Mock<SelectionMgr> selection = new Mock<SelectionMgr>();
                 selection.Setup(s => s.CreateSelectData()).Returns(new Mock<SelectData>().Object);
-                selection.Setup(s => s.GetSelectedObject6(1, It.IsAny<int>())).Returns(() => SelectedFeature());
+                selection.Setup(s => s.GetSelectedObject6(1, It.IsAny<int>()))
+                    .Returns(() => SelectedFeature(userMadeReferences));
                 document.SetupGet(d => d.SelectionManager).Returns(selection.Object);
                 Mock<ModelDocExtension> extension = new Mock<ModelDocExtension>();
                 extension.Setup(e => e.GetCoordinateSystemTransformByName(It.IsAny<string>()))
@@ -129,7 +130,7 @@ namespace SW2URDF.Test
                 return transform.Object;
             }
 
-            private Feature SelectedFeature()
+            private Feature SelectedFeature(bool userMadeReferences)
             {
                 Mock<Feature> sketch = new Mock<Feature>();
                 sketch.SetupGet(f => f.Name).Returns("URDF Reference");
@@ -138,11 +139,18 @@ namespace SW2URDF.Test
                 Mock<Feature> feature = new Mock<Feature>();
                 feature.SetupGet(f => f.Name).Returns(selected);
                 feature.Setup(f => f.GetSpecificFeature2()).Returns(axis.Object);
-                feature.Setup(f => f.GetParents()).Returns(new object[] { sketch.Object });
+                feature.Setup(f => f.GetParents()).Returns(userMadeReferences
+                    ? Array.Empty<object>() : new object[] { sketch.Object });
                 return feature.Object;
             }
 
             public FakeAssembly WithLimitMate(swMateType_e type, double minimum, double maximum)
+            {
+                AddLimitMate(type, minimum, maximum);
+                return this;
+            }
+
+            public Mock<Mate2> AddLimitMate(swMateType_e type, double minimum, double maximum)
             {
                 Mock<Mate2> mate = new Mock<Mate2>();
                 mate.SetupGet(m => m.Type).Returns((int)type);
@@ -159,7 +167,7 @@ namespace SW2URDF.Test
                 }
                 mate.As<Feature>().SetupGet(f => f.Name).Returns("Limit1");
                 mates.Add(mate.Object);
-                return this;
+                return mate;
             }
 
             public FakeAssembly WithAxis(string name)
@@ -325,18 +333,20 @@ namespace SW2URDF.Test
         }
 
         [Fact]
-        public void JointThatIsNotEstimatedKeepsEverything()
+        public void JointWithGeneratedReferencesKeepsItsTypeAndUsesMatchingMateLimits()
         {
             foreach (string type in new[] { "revolute", "continuous", "prismatic", "fixed" })
             {
-                foreach (FakeAssembly a in new[] { HingeWithMate(type), SlideWithMate(type), new FakeAssembly(new Freedom(), type) })
-                {
-                    // Frame and axis of an earlier export, generated by the exporter, which are checked
-                    // against the geometry with an estimate of their own.
-                    a.Child.Joint.CoordinateSystemName = Frame;
-                    CheckCreated(a.WithAxis(AxisName), type, false);
-                }
+                CheckJointWithGeneratedReferences(HingeWithMate(type), type, type == "revolute");
+                CheckJointWithGeneratedReferences(SlideWithMate(type), type, type == "prismatic");
+                CheckJointWithGeneratedReferences(new FakeAssembly(new Freedom(), type), type, false);
             }
+        }
+
+        private static void CheckJointWithGeneratedReferences(FakeAssembly assembly, string type, bool limits)
+        {
+            assembly.Child.Joint.CoordinateSystemName = Frame;
+            CheckCreated(assembly.WithAxis(AxisName), type, limits);
         }
 
         // A preview that is cancelled must not turn the type it found into one the user chose.
