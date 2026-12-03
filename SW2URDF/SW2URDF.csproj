@@ -335,6 +335,7 @@
     <Compile Include="Test\TestMissingAppearance.cs" />
     <Compile Include="Test\TestCommon.cs" />
     <Compile Include="Test\TestChosenJointType.cs" />
+    <Compile Include="Test\TestExplicitJointLimits.cs" />
     <Compile Include="Test\TestConfigurationFormat.cs" />
     <Compile Include="Test\TestOutputFrameRestored.cs" />
     <Compile Include="Test\TestCSVImportExport.cs" />
