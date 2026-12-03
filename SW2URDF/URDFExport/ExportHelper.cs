@@ -307,6 +307,27 @@ namespace SW2URDF.URDFExport
                 return;
             }
 
+            IReadOnlyList<string> missingFields = URDFRobot.CollectUnsatisfiedRequiredFields();
+            if (missingFields.Count > 0)
+            {
+                string newline = System.Environment.NewLine;
+                logger.Error("Missing required URDF fields:" + newline +
+                    string.Join(newline, missingFields));
+
+                const int visibleLimit = 20;
+                string detail = string.Join(newline, System.Linq.Enumerable.Take(missingFields, visibleLimit));
+                if (missingFields.Count > visibleLimit)
+                {
+                    detail += newline +
+                        string.Format(ui.Get("And {0} more."), missingFields.Count - visibleLimit);
+                }
+
+                progressBar.End();
+                URDFPackage.MessageBox.Show(ui.ProblemMessage(
+                    ui.Get("The model file could not be written because required URDF fields are missing."), detail));
+                return;
+            }
+
             logger.Info("Writing URDF file to " + windowsURDFFileName);
             XacroMacro.WriteRobotFile(URDFRobot, windowsURDFFileName, writeXacro);
             // The tree drawing next to the URDF; a failure is logged and does not fail the export

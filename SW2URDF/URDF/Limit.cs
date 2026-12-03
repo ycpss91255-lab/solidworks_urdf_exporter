@@ -110,12 +110,16 @@ namespace SW2URDF.URDF
             LowerAttribute.SetRequired(required);
         }
 
-        public override bool AreRequiredFieldsSatisfied()
+        protected override bool IsAttributeRequired(URDFAttribute attribute, bool? required)
         {
-            // If a limit is required, then these fields should be as well.
-            UpperAttribute.SetRequired(IsRequired());
-            LowerAttribute.SetRequired(IsRequired());
-            return base.AreRequiredFieldsSatisfied();
+            return IsRangeAttribute(attribute)
+                ? required ?? IsRequired()
+                : base.IsAttributeRequired(attribute, required);
+        }
+
+        private bool IsRangeAttribute(URDFAttribute attribute)
+        {
+            return attribute == LowerAttribute || attribute == UpperAttribute;
         }
 
         // The type of the joint decides what is exported. The values that are not exported stay, so they
@@ -129,13 +133,22 @@ namespace SW2URDF.URDF
 
         protected override bool WritesAttribute(URDFAttribute attribute)
         {
-            bool range = attribute == LowerAttribute || attribute == UpperAttribute;
-            return jointType != "fixed" && !(range && jointType == "continuous");
+            return WritesAttributeForJointType(attribute, jointType);
+        }
+
+        private bool WritesAttributeForJointType(URDFAttribute attribute, string type)
+        {
+            return type != "fixed" && !(IsRangeAttribute(attribute) && type == "continuous");
+        }
+
+        internal bool ContainsDataForJointType(string type)
+        {
+            return Attributes.Exists(attribute => attribute.IsSet() && WritesAttributeForJointType(attribute, type));
         }
 
         public override bool ElementContainsData()
         {
-            return Attributes.Exists(attribute => attribute.Value != null && WritesAttribute(attribute));
+            return ContainsDataForJointType(jointType);
         }
 
         /// <summary>Clears the values of blank boxes, for a joint that can do without limits.</summary>

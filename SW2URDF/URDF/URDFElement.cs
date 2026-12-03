@@ -68,9 +68,11 @@ namespace SW2URDF.URDF
 
         public virtual void WriteURDF(XmlWriter writer)
         {
-            if (!AreRequiredFieldsSatisfied())
+            IReadOnlyList<string> missingFields = CollectUnsatisfiedRequiredFields();
+            if (missingFields.Count > 0)
             {
-                throw new Exception("The required fields of the element " + ElementName + " have not been satisfied");
+                throw new Exception("Missing required URDF fields:" + Environment.NewLine +
+                    string.Join(Environment.NewLine, missingFields));
             }
 
             if (!ElementContainsData())
@@ -149,22 +151,55 @@ namespace SW2URDF.URDF
 
         public virtual bool AreRequiredFieldsSatisfied()
         {
-            foreach (URDFAttribute attribute in Attributes)
+            return !FindMissingFields("").Any();
+        }
+
+        public IReadOnlyList<string> CollectUnsatisfiedRequiredFields()
+        {
+            return FindMissingFields("").ToList();
+        }
+
+        protected virtual bool IsAttributeRequired(URDFAttribute attribute, bool? required)
+        {
+            return attribute.GetIsRequired();
+        }
+
+        internal IEnumerable<string> FindMissingFields(string parentPath, bool? required = null)
+        {
+            string name = Attributes.Find(attribute => attribute.Name == "name")?.Value as string;
+            string segment = string.IsNullOrEmpty(name) ? ElementName : ElementName + "[" + name + "]";
+            string path = parentPath.Length == 0 ? segment : parentPath + "/" + segment;
+
+            string[] missingAttributes = Attributes
+                .Where(attribute => !attribute.IsSet() && IsAttributeRequired(attribute, required))
+                .Select(attribute => "@" + attribute.Name)
+                .ToArray();
+            if (missingAttributes.Length > 0)
             {
-                if (attribute.GetIsRequired() && attribute.Value == null)
+                yield return path + " " + string.Join(" ", missingAttributes);
+            }
+
+            // The robot name is useful for its own fields. Descendant paths start at the base link.
+            string childPath = this is Robot ? parentPath : path;
+            foreach (URDFElement child in ValidationChildren())
+            {
+                foreach (string missing in FindMissingChildFields(child, childPath))
                 {
-                    return false;
+                    yield return missing;
                 }
             }
-            foreach (URDFElement child in ChildElements)
-            {
-                if (!child.AreRequiredFieldsSatisfied() &&
-                    (child.IsRequired() || child.ElementContainsData()))
-                {
-                    return false;
-                }
-            }
-            return true;
+        }
+
+        protected virtual IEnumerable<URDFElement> ValidationChildren()
+        {
+            return ChildElements;
+        }
+
+        protected virtual IEnumerable<string> FindMissingChildFields(URDFElement child, string path)
+        {
+            return child.IsRequired() || child.ElementContainsData()
+                ? child.FindMissingFields(path)
+                : Enumerable.Empty<string>();
         }
 
         public virtual bool ElementContainsData()

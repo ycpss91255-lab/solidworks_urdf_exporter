@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Linq;
 using System.Runtime.Serialization;
 using System.Windows.Forms;
+using System.Xml;
 
 namespace SW2URDF.URDF
 {
@@ -129,11 +131,25 @@ namespace SW2URDF.URDF
                 Axis.X == 0.0 && Axis.Y == 0.0 && Axis.Z == 0.0;
         }
 
-        public override bool AreRequiredFieldsSatisfied()
+        private bool RequiresLimit => Type == "prismatic" || Type == "revolute";
+
+        protected override IEnumerable<string> FindMissingChildFields(URDFElement child, string path)
         {
-            Limit.SetRequired((Type == "prismatic" || Type == "revolute"));
+            if (child != Limit)
+            {
+                return base.FindMissingChildFields(child, path);
+            }
+
+            return RequiresLimit || Limit.ContainsDataForJointType(Type)
+                ? Limit.FindMissingFields(path, RequiresLimit)
+                : Enumerable.Empty<string>();
+        }
+
+        public override void WriteURDF(XmlWriter writer)
+        {
+            Limit.SetRequired(RequiresLimit);
             Limit.SetJointType(Type);
-            return base.AreRequiredFieldsSatisfied();
+            base.WriteURDF(writer);
         }
 
         public override void AppendToCSVDictionary(List<string> context, OrderedDictionary dictionary)
