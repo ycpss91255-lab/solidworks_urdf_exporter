@@ -207,22 +207,14 @@ namespace SW2URDF.URDF
             return names.ToArray();
         }
 
-        public override bool AreRequiredFieldsSatisfied()
+        protected override IEnumerable<URDFElement> ValidationChildren()
         {
-            if (!base.AreRequiredFieldsSatisfied())
-            {
-                return false;
-            }
+            return base.ValidationChildren().Concat(Children);
+        }
 
-            foreach (Link child in Children)
-            {
-                if (!child.AreRequiredFieldsSatisfied())
-                {
-                    return false;
-                }
-            }
-
-            return true;
+        protected override IEnumerable<string> FindMissingChildFields(URDFElement child, string path)
+        {
+            return child is Link ? child.FindMissingFields(path) : base.FindMissingChildFields(child, path);
         }
     }
 }

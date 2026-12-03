@@ -761,4 +761,10 @@
   <data xml:space="preserve" name="angles are shown in this unit. the urdf and the saved settings always use radians.">
     <value>角度以此單位顯示。URDF 與儲存的設定一律使用弧度。</value>
   </data>
+  <data name="the model file could not be written because required urdf fields are missing." xml:space="preserve">
+    <value>缺少 URDF 必填欄位，無法寫入模型檔。</value>
+  </data>
+  <data name="and {0} more." xml:space="preserve">
+    <value>另有 {0} 項。</value>
+  </data>
 </root>

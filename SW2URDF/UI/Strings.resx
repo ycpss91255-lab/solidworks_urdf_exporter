@@ -760,4 +760,10 @@
   <data xml:space="preserve" name="angles are shown in this unit. the urdf and the saved settings always use radians.">
     <value>Angles are shown in this unit. The URDF and the saved settings always use radians.</value>
   </data>
+  <data name="the model file could not be written because required urdf fields are missing." xml:space="preserve">
+    <value>The model file could not be written because required URDF fields are missing.</value>
+  </data>
+  <data name="and {0} more." xml:space="preserve">
+    <value>And {0} more.</value>
+  </data>
 </root>
