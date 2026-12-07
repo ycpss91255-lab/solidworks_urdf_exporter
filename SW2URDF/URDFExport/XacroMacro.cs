@@ -62,8 +62,13 @@ namespace SW2URDF.URDFExport
                 Write(robot, robotFilePath);
                 return;
             }
-            URDFWriter writer = new URDFWriter(robotFilePath);
-            robot.WriteURDF(writer.writer);
+            WriteCompleteFile(robotFilePath, temporaryPath =>
+            {
+                using (XmlWriter writer = new URDFWriter(temporaryPath).writer)
+                {
+                    robot.WriteURDF(writer);
+                }
+            });
         }
 
         /// <summary>Writes the macro file and the robot file that calls it.</summary>
@@ -246,9 +251,37 @@ namespace SW2URDF.URDFExport
                 Indent = true,
                 NewLineOnAttributes = true,
             };
-            using (XmlWriter writer = XmlWriter.Create(path, settings))
+            WriteCompleteFile(path, temporaryPath =>
             {
-                document.Save(writer);
+                using (XmlWriter writer = XmlWriter.Create(temporaryPath, settings))
+                {
+                    document.Save(writer);
+                }
+            });
+        }
+
+        private static void WriteCompleteFile(string path, Action<string> write)
+        {
+            string target = Path.GetFullPath(path);
+            string temporaryPath = Path.Combine(Path.GetDirectoryName(target), Guid.NewGuid().ToString("N") + ".tmp");
+            try
+            {
+                write(temporaryPath);
+                if (File.Exists(target))
+                {
+                    File.Replace(temporaryPath, target, null);
+                }
+                else
+                {
+                    File.Move(temporaryPath, target);
+                }
+            }
+            finally
+            {
+                if (File.Exists(temporaryPath))
+                {
+                    File.Delete(temporaryPath);
+                }
             }
         }
     }

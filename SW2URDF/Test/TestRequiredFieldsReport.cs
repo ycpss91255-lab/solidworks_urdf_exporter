@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using Moq;
 using SW2URDF.URDF;
 using Xunit;
 
@@ -32,30 +33,25 @@ namespace SW2URDF.Test
         }
 
         [Fact]
-        public void ExportReportsMissingLimitsAfterSavingMeshes()
+        public void ExportReportsMissingLimitsBeforeWritingPackage()
         {
             using (FakeExport export = new FakeExport("base_link", "cart_01"))
             {
                 Joint joint = export.Robot.BaseLink.Children.Single().Joint;
                 joint.Name = "cart_01_slide";
                 joint.Type = "prismatic";
-                int savedMeshes = 0;
-                export.OnSaveAs = path =>
-                {
-                    FakeExport.WriteStl(path);
-                    savedMeshes++;
-                    return true;
-                };
-
                 Assert.False(export.Helper.ExportRobot(true));
 
                 string message = export.Messages.Last();
                 Assert.Contains("joint[cart_01_slide]", message);
                 Assert.Contains("@lower", message);
                 Assert.Contains("@upper", message);
-                Assert.Equal(2, savedMeshes);
-                Assert.Equal(1, export.ProgressEnds);
-                Assert.False(File.Exists(export.UrdfFile));
+                export.Extension.Verify(e => e.SaveAs(It.IsAny<string>(), It.IsAny<int>(),
+                    It.IsAny<int>(), It.IsAny<object>(), ref It.Ref<int>.IsAny, ref It.Ref<int>.IsAny), Times.Never());
+                export.Document.Verify(d => d.HideComponent2(), Times.Never());
+                Assert.Empty(export.Preferences);
+                Assert.Equal(export.ProgressStarts, export.ProgressEnds);
+                Assert.Empty(Directory.GetFileSystemEntries(export.Directory));
             }
         }
     }
