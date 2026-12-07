@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using SW2URDF.ROS;
 using SW2URDF.URDF;
+using SW2URDF.URDFExport;
 using Xunit;
 
 namespace SW2URDF.Test
@@ -42,6 +43,49 @@ namespace SW2URDF.Test
             Link child = new Link(robot.BaseLink) { Name = Unwritable };
             robot.BaseLink.Children.Add(child);
             return robot;
+        }
+
+        private static Robot RobotWithMissingLimits()
+        {
+            Robot robot = new Robot { Name = "robot" };
+            Link parent = robot.BaseLink;
+            parent.Name = "base_link";
+            Link child = new Link(parent) { Name = "cart_01" };
+            parent.Children.Add(child);
+            child.Joint.Name = "cart_01_slide";
+            child.Joint.Type = "prismatic";
+            child.Joint.Parent.Name = parent.Name;
+            child.Joint.Child.Name = child.Name;
+            return robot;
+        }
+
+        [Fact]
+        public void MissingLimitsLeaveNoRobotFile()
+        {
+            InDirectory(directory =>
+            {
+                string file = Path.Combine(directory, "robot.urdf");
+                Exception error = Assert.Throws<Exception>(() =>
+                    XacroMacro.WriteRobotFile(RobotWithMissingLimits(), file, false));
+                Assert.Contains("joint[cart_01_slide]/limit @lower @upper", error.Message);
+                Assert.Empty(Directory.GetFileSystemEntries(directory));
+            });
+        }
+
+        [Fact]
+        public void MissingLimitsPreserveExistingRobotFile()
+        {
+            InDirectory(directory =>
+            {
+                string file = Path.Combine(directory, "robot.urdf");
+                const string original = "<robot name=\"previous\"/>";
+                File.WriteAllText(file, original);
+
+                Assert.Throws<Exception>(() => XacroMacro.WriteRobotFile(RobotWithMissingLimits(), file, false));
+
+                Assert.Equal(original, File.ReadAllText(file));
+                Assert.Equal(file, Assert.Single(Directory.GetFileSystemEntries(directory)));
+            });
         }
 
         [Fact]
