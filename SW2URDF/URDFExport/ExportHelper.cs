@@ -168,6 +168,11 @@ namespace SW2URDF.URDFExport
         public bool ExportRobot(bool exportSTL = true, MeshExportFormat meshFormat = MeshExportFormat.STL)
         {
             packageComplete = false;
+            if (ReportMissingRequiredFields(UiText.FromSolidWorks(iSwApp), endProgress: false))
+            {
+                return false;
+            }
+
             using (new LinkPlacement(URDFRobot.BaseLink))
             {
                 ExportRobotFiles(exportSTL, meshFormat);
@@ -307,24 +312,8 @@ namespace SW2URDF.URDFExport
                 return;
             }
 
-            IReadOnlyList<string> missingFields = URDFRobot.CollectUnsatisfiedRequiredFields();
-            if (missingFields.Count > 0)
+            if (ReportMissingRequiredFields(ui, endProgress: true))
             {
-                string newline = System.Environment.NewLine;
-                logger.Error("Missing required URDF fields:" + newline +
-                    string.Join(newline, missingFields));
-
-                const int visibleLimit = 20;
-                string detail = string.Join(newline, System.Linq.Enumerable.Take(missingFields, visibleLimit));
-                if (missingFields.Count > visibleLimit)
-                {
-                    detail += newline +
-                        string.Format(ui.Get("And {0} more."), missingFields.Count - visibleLimit);
-                }
-
-                progressBar.End();
-                URDFPackage.MessageBox.Show(ui.ProblemMessage(
-                    ui.Get("The model file could not be written because required URDF fields are missing."), detail));
                 return;
             }
 
@@ -339,6 +328,33 @@ namespace SW2URDF.URDFExport
             logger.Info("Copying log file");
             CopyLogFile(package);
             progressBar.End();
+        }
+
+        private bool ReportMissingRequiredFields(UiText ui, bool endProgress)
+        {
+            IReadOnlyList<string> missingFields = URDFRobot.CollectUnsatisfiedRequiredFields();
+            if (missingFields.Count == 0)
+            {
+                return false;
+            }
+
+            string newline = System.Environment.NewLine;
+            logger.Error("Missing required URDF fields:" + newline + string.Join(newline, missingFields));
+
+            const int visibleLimit = 20;
+            string detail = string.Join(newline, System.Linq.Enumerable.Take(missingFields, visibleLimit));
+            if (missingFields.Count > visibleLimit)
+            {
+                detail += newline + string.Format(ui.Get("And {0} more."), missingFields.Count - visibleLimit);
+            }
+
+            if (endProgress)
+            {
+                progressBar.End();
+            }
+            URDFPackage.MessageBox.Show(ui.ProblemMessage(
+                ui.Get("The model file could not be written because required URDF fields are missing."), detail));
+            return true;
         }
 
         /// <summary>
